@@ -1,4 +1,5 @@
 __pycache__/
 *.pyc
 venv/
-closet.db.mine
+closet.db
+static/uploads/
