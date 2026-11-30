@@ -49,19 +49,7 @@ def save_image(file, path, remove_bg):
 
 
 def remove_background(img):
-    """Remove the background of a clothing photo.
-
-    If the 'rembg' library is installed (pip install rembg) we use it, because it uses
-    a machine-learning model and works on any background. Otherwise we fall back to a
-    simple method: starting from each corner, "paint bucket" fill everything that is
-    close to the corner's color with transparent pixels. This works well when the
-    clothes are photographed on a plain background (a bed, floor, or wall).
-    """
-    try:
-        from rembg import remove
-        return remove(img)
-    except ImportError:
-        pass
+    #only works well when photographed on plain background
 
     width, height = img.size
     corners = [(0, 0), (width - 1, 0), (0, height - 1), (width - 1, height - 1)]
