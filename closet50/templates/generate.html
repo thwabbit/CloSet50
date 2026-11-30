@@ -29,8 +29,7 @@
         <input name="city" value="{{ form.city or '' }}" placeholder="e.g. Cambridge">
     </label>
     <button class="btn">{% if outfit %}Shuffle{% else %}Generate outfit{% endif %}</button>
-    <p class="small full">If you give a temperature or city, the weather decides the season: below 40°F → winter + thick jacket,
-        40–65°F → fall/spring + light jacket, 66–75°F → fall/spring, above 75°F → summer with shorts.</p>
+    <p class="small full">If you give a temperature or city, we'll generate a weather appropriate outfit for you!</p>
 </form>
 
 {% if temp is not none %}
