@@ -26,7 +26,11 @@ ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg"}
 
 def db_execute(query, *args):
     """Run a SQL query. SELECTs return a list of rows (dicts); INSERTs return the new id."""
+    # This is basically our version of db.execute from CS50's library, but with a few tweaks 
+    # Query is the SQL text, 
+    # Open closet.db, run the query, and return the results (or new id for INSERTs)
     connection = sqlite3.connect(DATABASE)
+    # consulted https://stackoverflow.com/questions/3300464/how-can-i-get-dictionaries-instead-of-tuples-from-sqlite3-in-python
     connection.row_factory = sqlite3.Row
     cursor = connection.execute(query, args)
     if query.strip().upper().startswith("SELECT"):
@@ -40,6 +44,8 @@ def db_execute(query, *args):
 
 def setup():
     """Create the uploads folder and the database tables if they don't exist yet."""
+    # Make static/uploads/. exist_ok=True means "no error if it already exists"
+    # Read schema.sql and run it to create the tables (users, items, outfits, outfit_items, wear_log)
     os.makedirs(UPLOAD_FOLDER, exist_ok=True)
     with open(os.path.join(app.root_path, "schema.sql")) as f:
         connection = sqlite3.connect(DATABASE)
@@ -53,6 +59,7 @@ setup()
 @app.context_processor
 def tag_lists():
     """Make the tag lists available in every template."""
+    # every template can loop over CATEGORIES, OCCASIONS and SEASONS (for dropdowns and checkboxes)
     return {"CATEGORIES": CATEGORIES, "OCCASIONS": OCCASIONS, "SEASONS": SEASONS}
 
 
@@ -143,10 +150,13 @@ def reset():
 @login_required
 def closet():
     """Show every item in a grid, with optional filters from the URL (?category=top&season=summer)."""
+    # Read the filters from the URL query string, then filter the items accordingly
+    # The filter dropdowns in closet.html are a GET form, so the choices appear in the URL
     category = request.args.get("category", "")
     occasion = request.args.get("occasion", "")
     season = request.args.get("season", "")
 
+    # Get all of this user's items, sorted so tops are together, bottoms are together 
     items = db_execute("SELECT * FROM items WHERE user_id = ? ORDER BY category, name", session["user_id"])
     if category:
         items = [i for i in items if i["category"] == category]
@@ -155,19 +165,24 @@ def closet():
     if season:
         items = [i for i in items if season in i["seasons"].split(",")]
 
+    # Render the closet.html template with the filtered items and the current filter values
     return render_template("closet.html", items=items, category=category, occasion=occasion, season=season)
 
 
 def read_item_form():
     """Read the tag fields shared by the upload and edit forms. Returns (data, error)."""
+    # Read the form fields and validate them. Return a dict of the values, and an error message (or None).
     data = {
         "name": request.form.get("name", "").strip(),
         "category": request.form.get("category", ""),
         "subtype": request.form.get("subtype", ""),
+        # Colors are lowercased so "Navy" and "navy" are treated the same.
         "color": request.form.get("color", "").strip().lower(),
+        # Occasions and Seasons are stored as comma-separated strings in the database, so we join the list of selected values into a string.
         "occasions": ",".join(o for o in request.form.getlist("occasions") if o in OCCASIONS),
         "seasons": ",".join(s for s in request.form.getlist("seasons") if s in SEASONS),
     }
+    # Validate the fields and return an error message if something is missing or invalid.
     if not data["name"]:
         return data, "Give the item a name."
     if data["category"] not in CATEGORIES:
@@ -186,6 +201,7 @@ def read_item_form():
 @app.route("/upload", methods=["GET", "POST"])
 @login_required
 def upload():
+    # Read the form fields, validate them, save the image, and add the item to the database.
     if request.method == "POST":
         data, error = read_item_form()
         photo = request.files.get("photo")
@@ -198,6 +214,7 @@ def upload():
             return render_template("item_form.html", item=data, editing=False)
 
         # Give the file a random unique name so two uploads never collide
+        # consulted https://stackoverflow.com/questions/22892120/how-to-generate-unique-file-name-in-python
         filename = uuid.uuid4().hex + ".png"
         try:
             save_image(photo, os.path.join(UPLOAD_FOLDER, filename), request.form.get("remove_bg") == "on")
@@ -205,6 +222,7 @@ def upload():
             flash("Sorry, that image couldn't be opened.")
             return render_template("item_form.html", item=data, editing=False)
 
+        # Add the item to the database and redirect to the closet (or back to the upload form if they want to add another)
         db_execute(
             "INSERT INTO items (user_id, name, category, subtype, color, occasions, seasons, image) "
             "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
@@ -212,11 +230,13 @@ def upload():
             data["occasions"], data["seasons"], filename)
         flash(f"Added {data['name']} to your closet!")
         return redirect("/upload" if request.form.get("another") else "/")
+    # If GET, just show the empty form.
     return render_template("item_form.html", item={}, editing=False)
 
 
 def get_item(item_id):
     """Return one of the logged-in user's items, or None."""
+    # Return the item with the given id, but only if it belongs to the logged-in user. Otherwise return None.
     rows = db_execute("SELECT * FROM items WHERE id = ? AND user_id = ?", item_id, session["user_id"])
     return rows[0] if rows else None
 
@@ -224,15 +244,20 @@ def get_item(item_id):
 @app.route("/edit/<int:item_id>", methods=["GET", "POST"])
 @login_required
 def edit(item_id):
+    # Show the edit form for an item, or process the submitted form to update it in the database.
     item = get_item(item_id)
+    # If the item doesn't exist (or doesn't belong to this user), redirect to the closet.
     if not item:
         return redirect("/")
+    # If POST, read the form fields, validate them, and update the item in the database.
     if request.method == "POST":
         data, error = read_item_form()
         if error:
+            # If there's an error, show the form again with the submitted values and the error message.
             flash(error)
             data["id"], data["image"] = item["id"], item["image"]
             return render_template("item_form.html", item=data, editing=True)
+        # Update the item in the database and redirect to the closet.
         db_execute(
             "UPDATE items SET name = ?, category = ?, subtype = ?, color = ?, occasions = ?, seasons = ? "
             "WHERE id = ?",
@@ -240,21 +265,26 @@ def edit(item_id):
             data["occasions"], data["seasons"], item_id)
         flash("Item updated.")
         return redirect("/")
+    # If GET, show the form with the item's current values filled in.
     return render_template("item_form.html", item=item, editing=True)
 
 
 @app.route("/delete/<int:item_id>", methods=["POST"])
 @login_required
 def delete(item_id):
+    # Delete an item from the database and remove its image file. Only the logged-in user can delete their own items.
     item = get_item(item_id)
     if item:
+        # Delete the item from the database and remove its image file. Also delete any outfit_items that reference it.
         db_execute("DELETE FROM outfit_items WHERE item_id = ?", item_id)
         db_execute("DELETE FROM items WHERE id = ?", item_id)
+        # Remove the image file, but ignore errors if it doesn't exist (maybe they deleted it manually).
         try:
             os.remove(os.path.join(UPLOAD_FOLDER, item["image"]))
         except OSError:
             pass
         flash(f"Removed {item['name']}.")
+    # return to closet view
     return redirect("/")
 
 

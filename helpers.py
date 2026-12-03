@@ -41,21 +41,23 @@ def save_image(file, path, remove_bg):
     """Shrink the uploaded photo, optionally remove its background, and save it as a PNG."""
     img = Image.open(file).convert("RGBA")
     img.thumbnail((800, 800))  # keep files small
-
+    
     if remove_bg:
+        # function below
         img = remove_background(img)
 
     img.save(path, "PNG")
 
 
 def remove_background(img):
-    #only works well when photographed on plain background
+    # only works well when photographed on plain background
 
     width, height = img.size
     corners = [(0, 0), (width - 1, 0), (0, height - 1), (width - 1, height - 1)]
     for corner in corners:
         # Skip corners that an earlier fill already made transparent
         if img.getpixel(corner)[3] != 0:
+            # consulted AI on how to execute floodfill with threshold, and it suggested using ImageDraw.floodfill
             ImageDraw.floodfill(img, corner, (0, 0, 0, 0), thresh=45)
     return img
 
