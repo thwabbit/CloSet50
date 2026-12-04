@@ -173,5 +173,22 @@ def build():
 @app.route("/outfits")
 @login_required
 def outfits():
+    saved = db_execute("SELECT * FROM outfits WHERE user_id = ? ORDER BY created DESC", session["user_id"])
+    for outfit in saved:
+        outfit["items"] = db_execute(
+            "SELECT items.* FROM items JOIN outfit_items ON items.id = outfit_items.item_id "
+            "WHERE outfit_items.outfit_id = ?", outfit["id"]
+        )
+        worn = db_execute("SELECT COUNT(*) AS n, MAX(worn_on) AS last FROM wear_log WHERE outfit_id = ?", outfit["id"])[0]
+        outfit["times_worn"], outfit["last_worn"] = worn["n"], worn["last"]
+    return render_template("outfits.html", outfits=saved)
+
+@app.route("/outfits/<int:outfit_id>/wear", methods=["POST"])
+@login_required
+def wear_outfit(outfit_id):
     
+
+@app.route("/outfits/<int:outfit_id>/delete", methods=["POST"])
+@login_required
+def delete_outfit(outfit_id):
 
