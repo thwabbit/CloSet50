@@ -65,15 +65,21 @@ def register():
 
 @app.route("/login", methods=["GET", "POST"])
 def login():
+    # forgets any user who was logged in before; a new login starts fresh
     session.clear()
     if request.method == "POST":
         username = request.form.get("username", "").strip()
+        # looks up the username in database
         rows = db_execute("SELECT * FROM users WHERE username = ?", username)
+        # login fails if username doesn't exist (has no matching row) or the password is wrong
+        # check_password_hash compares the typed password w/ stored hash
         if len(rows) != 1 or not check_password_hash(rows[0]["hash"], request.form.get("password", "")):
             flash("Invalid username or password.")
             return render_template("login.html")
+        # remember who the user is in teh session
         session["user_id"] = rows[0]["id"]
         session["username"] = rows[0]["username"]
+        # send them to their closet (home page)
         return redirect("/")
     return render_template("login.html")
 
