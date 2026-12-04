@@ -99,5 +99,16 @@ def reset():
 # closet view functions
 
 # outfit generator functions
-
-
+@app.route("/generate", methods=["GET", "POST"])
+@login_required
+def generate():
+    if request.method == "GET":
+        return render_template("generate.html", form={})
+    form = {
+        "occasion": request.form.get("occasion", ""),
+        "season": request.form.get("season", ""),
+        "temp": request.form.get("temp", "").strip(),
+        "city": request.form.get("city", "").strip(),
+    }
+    temp = None
+    
