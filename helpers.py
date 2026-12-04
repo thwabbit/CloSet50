@@ -21,14 +21,45 @@ OCCASIONS = ["casual", "date", "formal", "athletic"]
 SEASONS = ["spring", "summer", "fall", "winter"]
 
 # login functions
+# the following function was generated with the help of AI
 
-
+def login_required(f):
+   """Send the user to the login page if they are not logged in."""
+   @wraps(f)
+   def decorated_function(*args, **kwargs):
+       if session.get("user_id") is None:
+           return redirect("/login")
+       return f(*args, **kwargs)
+   return decorated_function
 
 # images functions
 
 
 
 # weather functions
+
+# the following function was generated with the help of AI
+def get_temperature(city):
+   """Return today's high temperature (°F) for a city using the free Open-Meteo API, or None."""
+   try:
+       # Step 1: turn the city name into latitude/longitude
+       url = ("https://geocoding-api.open-meteo.com/v1/search?count=1&name="
+              + urllib.parse.quote(city))
+       with urllib.request.urlopen(url, timeout=10) as response:
+           places = json.load(response).get("results")
+       if not places:
+           return None
+       lat, lon = places[0]["latitude"], places[0]["longitude"]
+
+
+       # Step 2: get today's forecast high
+       url = (f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
+              "&daily=temperature_2m_max&temperature_unit=fahrenheit&timezone=auto&forecast_days=1")
+       with urllib.request.urlopen(url, timeout=10) as response:
+           data = json.load(response)
+       return round(data["daily"]["temperature_2m_max"][0])
+   except Exception:
+       return None
 
 
 
