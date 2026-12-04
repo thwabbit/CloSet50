@@ -69,10 +69,32 @@ def logout():
     session.clear()
     return redirect ("/login")
 
+@app.route("/reset", methods=["GET", "POST"])
+def reset():
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        rows = db_execute("SELECT * FROM users WHERE username = ?", username)
+        if not rows:
+            flash("No account with that username.")
+            return render_template("reset.html")
+        user = rows[0]
 
+        if "answer" not in request.form:
+            return render_template("reset.html", username=username, question=user["security_question"])
+        
+        answer = request.form.get("answer", "").strip().lower()
+        password = request.form.get("password", "")
+        if not check_password_hash(user["security_answer_hash"], answer):
+            flash("That answer doesn't match.")
+        elif not password or password != request.form.get("confirmation"):
+            flash("New passwords must match.")
+        else:
+            db_execute("UPDATE users SET hash = ? WHERE id = ?", generate_password_hash(password), user["id"])
+            flash("Password reset. You can log in now.")
+            return redirect("/login")
+        return render_template("reset.html", username=username, question=user["security_question"])
+    return render_template("reset.html")
 
 # closet view functions
 
 # outfit generator functions
-
-# building and saving outfits functions
