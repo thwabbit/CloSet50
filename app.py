@@ -74,23 +74,23 @@ def register():
         question = request.form.get("question", "").strip()
         answer = request.form.get("answer", "").strip().lower()
 
-        if not username or not password or not question or not answer:
-            flash("Please fill in every field.")
-        elif password != confirmation:
-            flash("Passwords don't match.")
-        elif db_execute("SELECT id FROM users WHERE username = ?", username):
-            flash("That username is taken.")
-        else:
-            user_id = db_execute(
-                "INSERT INTO users (username, hash, security_question, security_answer_hash) "
-                "VALUES (?, ?, ?, ?)",
-                username, generate_password_hash(password), question, generate_password_hash(answer))
-            session["user_id"] = user_id
-            session["username"] = username
-            flash("Welcome to CloSet50! Start by uploading some clothes.")
-            return redirect("/upload")
-        return render_template("register.html")
-    return render_template("register.html")
+        if not username or not password or not question or not answer: 
+            flash("Please fill in every field.") 
+        elif password != confirmation: 
+            flash("Passwords don't match.") 
+        elif db_execute("SELECT id FROM users WHERE username = ?", username): 
+            flash("That username is taken.") 
+        else: 
+            user_id = db_execute( 
+                "INSERT INTO users (username, hash, security_question, security_answer_hash) " 
+                "VALUES (?, ?, ?, ?)", 
+                username, generate_password_hash(password, method="pbkdf2"), question, generate_password_hash(answer, method="pbkdf2")) 
+            session["user_id"] = user_id 
+            session["username"] = username 
+            flash("Welcome to CloSet50! Start by uploading some clothes.") 
+            return redirect("/upload") 
+        return render_template("register.html") 
+    return render_template("register.html") 
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -137,7 +137,7 @@ def reset():
         elif not password or password != request.form.get("confirmation"):
             flash("New passwords must match.")
         else:
-            db_execute("UPDATE users SET hash = ? WHERE id = ?", generate_password_hash(password), user["id"])
+            db_execute("UPDATE users SET hash = ? WHERE id = ?", generate_password_hash(password, method="pbkdf2"), user["id"])
             flash("Password reset! You can log in now.")
             return redirect("/login")
         return render_template("reset.html", username=username, question=user["security_question"])

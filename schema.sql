@@ -24,15 +24,15 @@ CREATE TABLE IF NOT EXISTS items (
 );
 
 CREATE TABLE IF NOT EXISTS outfits (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    user_id INTEGER NOT NULL,
+    id INTEGER PRIMARY KEY AUTOINCREMENT,         -- each outfit is a collection of items
+    user_id INTEGER NOT NULL,                     -- the user who created the outfit
     name TEXT NOT NULL,
-    created TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    created TIMESTAMP DEFAULT CURRENT_TIMESTAMP,  -- when the outfit was created
     FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
-CREATE TABLE IF NOT EXISTS outfit_items (
-    outfit_id INTEGER NOT NULL,
+CREATE TABLE IF NOT EXISTS outfit_items (               
+    outfit_id INTEGER NOT NULL,                        
     item_id INTEGER NOT NULL,
     FOREIGN KEY (outfit_id) REFERENCES outfits(id),
     FOREIGN KEY (item_id) REFERENCES items(id)
