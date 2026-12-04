@@ -57,6 +57,7 @@ def register():
             # logs teh user in by remembering who they are in teh session
             session["user_id"] = user_id
             session["username"] = username
+            # sends user to upload page so they can start adding clothes
             flash("Welcome to CloSet50! Start by uploading some clothes.")
             return redirect("/upload")
         return render_template("register.html")
