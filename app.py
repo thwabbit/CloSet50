@@ -139,4 +139,16 @@ def generate():
 @app.route("/build", methods=["GET", "POST"])
 @login_required
 def build():
-    
+    outfit_id = request.values.get("outfit", type=int)
+    outfit = None
+    if outfit_id:
+        rows = db_execute("SELECT * FROM outfits WHERE id = ? AND user_id = ?", outfit_id, session["user_id"])
+        outfit = rows[0] if rows else None
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        my_item_ids = {i["id"] for i in db_execute("SELECT id FROM items WHERE user_id = ?", session["user_id"])}
+        item_ids = [int(i) for i in request.form.getlist("item_ids") if i.isdigit() and int(i) in my_item_ids]
+        if not name or not item_ids:
+            flash("Give your outfit a name and pick at least one item.")
+            return redirect(request.referrer or "/build")
+
