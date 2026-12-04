@@ -55,7 +55,14 @@ def login():
     session.clear()
     if request.method == "POST":
         username = request.form.get("username", "").strip()
-        
+        rows = db_execute("SELECT * FROM users WHERE username = ?", username)
+        if len(rows) != 1 or not check_password_hash(rows[0]["hash"], request.form.get("password", "")):
+            flash("Invalid username or password.")
+            return render_template("login.html")
+        session["user_id"] = rows[0]["id"]
+        session["username"] = rows[0]["username"]
+        return redirect("/")
+    return render_template("login.html")
 
 # closet view functions
 
