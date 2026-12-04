@@ -186,9 +186,12 @@ def outfits():
 @app.route("/outfits/<int:outfit_id>/wear", methods=["POST"])
 @login_required
 def wear_outfit(outfit_id):
-    
+    if db_execute("SELECT id FROM outfits WHERE id = ? AND user_id = ?", outfit_id, session["user_id"]):
+        db_execute("INSERT INTO wear_log (user_id, outfit_id) VALUES (?, ?)", session["user_id"], outfit_id)
+        flash("Logged as worn today.")
+    return redirect("/outfits")
 
 @app.route("/outfits/<int:outfit_id>/delete", methods=["POST"])
 @login_required
 def delete_outfit(outfit_id):
-
+    
