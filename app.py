@@ -111,4 +111,28 @@ def generate():
         "city": request.form.get("city", "").strip(),
     }
     temp = None
+    if form["temp"]:
+        try:
+            temp =. int(float(form["temp"]))
+        except ValueError:
+            flash("temperature must be a number.")
+            return render_template("generate.html", form=form)
+    elif form["city"]:
+        temp = get_temperature(form["city"])
+        if temp is None:
+            flash(f"Couldn't get the weather for \"{form['city']}\". Try typing the temperature instead.")
+            return render_template("generate.html", form=form)
+        form["temp"] = str(temp)
+
+    if temp is not None:
+        seasons, jacket, shorts_only = weather_rules(temp)
+    else:
+        seasons = [form["season"]] if form["season"] else []
+        jacket = "thick" if form["season"] == "winter" else None
+        shorts_only = False
     
+    items = db_execute("SELECT * FROM items WHERE user_id = ?", session["user_id"])
+    outfit, missing = generate_outfit(items, form["occasion"], seasons, jacket, shorts_only)
+
+    return render_template("generate.html", form=form, outfit=outfit, missing=missing, temp=temp, seasons=seasons, jacket=jacket)
+
