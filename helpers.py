@@ -17,7 +17,8 @@ CATEGORIES = {
    "shoes": [],
    "outerwear": ["thick", "light"],
 }
-
+OCCASIONS = ["casual", "date", "formal", "athletic"]
+SEASONS = ["spring", "summer", "fall", "winter"]
 
 # login functions
 
