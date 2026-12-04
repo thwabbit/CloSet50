@@ -26,26 +26,35 @@ ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg"}
 
 # accounts functions
 
-@app.route("/register", methods = ["GET", "POST"])
+@app.route("/register", methods=["GET", "POST"])
 def register():
+    # checks that user submitted sign-up form
     if request.method == "POST":
+        # .strip() removes extra spaces at start and end
+        # reads each form field
+        # "" is default, so missing field is treated as empty
         username = request.form.get("username", "").strip()
         password = request.form.get("password", "")
         confirmation = request.form.get("confirmation", "")
         question = request.form.get("question", "").strip()
+        # stores answer in lowercase to make case insensitive
         answer = request.form.get("answer", "").strip().lower()
+        # checks that all fields were completed
         if not username or not password or not question or not answer:
             flash("Please complete every field.")
         elif password != confirmation:
             flash("Passwords don't match.")
+        # checks that no one else already has the username
         elif db_execute("SELECT id FROM users WHERE username = ?", username):
             flash("That username is taken.")
+        # else, creates the account, saving the new user
         else:
             user_id = db_execute(
-                "INSERT INTO users (username, hash, security_question, security_answer_hash)"
+                "INSERT INTO users (username, hash, security_question, security_answer_hash) "
                 "VALUES (?, ?, ?, ?)",
                 username, generate_password_hash(password), question, generate_password_hash(answer)
             )
+            # logs teh user in by remembering who they are in teh session
             session["user_id"] = user_id
             session["username"] = username
             flash("Welcome to CloSet50! Start by uploading some clothes.")
