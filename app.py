@@ -23,6 +23,32 @@ ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg"}
 # database helpers functions
 
 # accounts functions
+@app.route("/register", methods = ["GET", "POST"])
+def register():
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+        confirmation = request.form.get("confirmation", "")
+        question = request.form.get("question", "").strip()
+        answer = request.form.get("answer", "").strip().lower()
+        if not username or not password or not question or not answer:
+            flash("Please complete every field.")
+        elif password != confirmation:
+            flash("Passwords don't match.")
+        elif db_execute("SELECT id FROM users WHERE username = ?", username):
+            flash("That username is taken.")
+        else:
+            user_id = db_execute(
+                "INSERT INTO users (username, hash, security_question, security_answer_hash)"
+                "VALUES (?, ?, ?, ?)",
+                username, generate_password_hash(password), question, generate_password_hash(answer)
+            )
+            session["user_id"] = user_id
+            session["username"] = username
+            flash("Welcome to CloSet50! Start by uploading some clothes.")
+            return redirect("/upload")
+        return render_template("register.html")
+    return render_template("register.html")
 
 # closet view functions
 
