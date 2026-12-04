@@ -136,3 +136,7 @@ def generate():
 
     return render_template("generate.html", form=form, outfit=outfit, missing=missing, temp=temp, seasons=seasons, jacket=jacket)
 
+@app.route("/build", methods=["GET", "POST"])
+@login_required
+def build():
+    
