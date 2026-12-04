@@ -61,7 +61,8 @@ def get_temperature(city):
    except Exception:
        return None
 
-
+def weather_rules(temp):
+    
 
 # outfit generator functions
 
