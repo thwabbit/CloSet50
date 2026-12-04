@@ -62,7 +62,14 @@ def get_temperature(city):
        return None
 
 def weather_rules(temp):
-    
+    if temp < 40:
+        return ["winter"], "thick", False
+    elif temp <= 65:
+        return ["fall", "spring"], "light", False
+    elif temp <= 75:
+        return ["fall", "spring"], None, False
+    else:
+        return ["summer"], None, True
 
 # outfit generator functions
 
