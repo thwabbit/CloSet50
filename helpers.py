@@ -10,11 +10,20 @@ from PIL import Image, ImageDraw
 
 # tags
 
+
+
 # login functions
+
+
 
 # images functions
 
+
+
 # weather functions
 
+
+
 # outfit generator functions
+
 
