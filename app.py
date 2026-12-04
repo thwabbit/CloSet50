@@ -50,6 +50,13 @@ def register():
         return render_template("register.html")
     return render_template("register.html")
 
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    session.clear()
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        
+
 # closet view functions
 
 # outfit generator functions
