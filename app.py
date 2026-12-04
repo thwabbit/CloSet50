@@ -22,6 +22,8 @@ ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg"}
 
 # database helpers functions
 
+
+
 # accounts functions
 
 @app.route("/register", methods = ["GET", "POST"])
@@ -98,7 +100,10 @@ def reset():
 
 # closet view functions
 
+
+
 # outfit generator functions
+
 @app.route("/generate", methods=["GET", "POST"])
 @login_required
 def generate():
@@ -194,4 +199,12 @@ def wear_outfit(outfit_id):
 @app.route("/outfits/<int:outfit_id>/delete", methods=["POST"])
 @login_required
 def delete_outfit(outfit_id):
-    
+    if db_execute("SELECT id FROM outfits WHERE id = ? AND user_id = ?", outfit_id, session["user_id"]):
+        db_execute("DELETE FROM outfit_items WHERE outfit_id = ?", outfit_id)
+        db_execute("DELETE FROM wear_log WHERE outfit_id = ?", outfit_id)
+        db_execute("DELETE FROM outfits WHERE id = ?", outfit_id)
+        flash("Outfit deleted.")
+    return redirect("/outfits")
+
+if __name__ == "__main__":
+    app.run(debug=True)
