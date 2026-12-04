@@ -3,6 +3,8 @@ Sophie Li and Alice Ma
 
 This is CloSet50, your new digital wardrobe: upload pictures of your clothes, tag them, and put together unique outfits suited for your occasion and preferences. Designed by fashionistas, for fashionistas, CloSet50 is your new way of revamping your wardrobe without spending a single penny. Our website takes the clothes that you already have and randomizs stylish outfits that are weather and occasion appropriate, so you'll have your outfits ready for school, a job interview, or your next date night. We built CloSet50 with Python + Flask, SQLite, and HTML/CSS/JavaScript with Jinja templates.
 
+Video: https://www.youtube.com/watch?v=sNctVH1yTmE 
+
 ## Requirements
 * Python 3.9 or newer
 * Flask 3.x
