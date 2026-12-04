@@ -18,4 +18,3 @@ from PIL import Image, ImageDraw
 
 # outfit generator functions
 
-# 
