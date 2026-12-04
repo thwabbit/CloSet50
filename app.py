@@ -151,4 +151,27 @@ def build():
         if not name or not item_ids:
             flash("Give your outfit a name and pick at least one item.")
             return redirect(request.referrer or "/build")
+        
+        if outfit:
+            db_execute("UPDATE outfits SET name = ? WHERE id = ?", name, outfit["id"])
+            db_execute("DELETE FROM outfit_items WHERE outfit_id = ?", outfit["id"])
+            new_id = outfit["id"]
+        else:
+            new_id = db_execute("INSERT INTO outfits (user_id, name) VALUES (?, ?)", session["user_id"], name)
+        for item_id in item_ids:
+            db_execute("INSERT INTO outfit_items (outfit_id, item_id) VALUES (?, ?)", new_id, item_id)
+        flash(f"Saved outfit \"{name}\".")
+        return redirect("/outfits")
+
+    items = db_execute("SELECT * FROM items WHERE user_id = ? ORDER BY category, name", session["user_id"])
+    selected = []
+    if outfit:
+        selected = [r["item_id"] for r in db_execute (
+            "SELECT item_id FROM outfit_items WHERE outfit_id = ?", outfit["id"])]
+    return render_template("build.html", items=items, outfit=outfit, selected=selected)
+
+@app.route("/outfits")
+@login_required
+def outfits():
+    
 
