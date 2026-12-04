@@ -10,6 +10,13 @@ from PIL import Image, ImageDraw
 
 # tags
 
+CATEGORIES = {
+   "top": ["long sleeves", "short sleeves", "tank top"],
+   "bottom": ["shorts", "pants", "skirt"],
+   "dress": [],
+   "shoes": [],
+   "outerwear": ["thick", "light"],
+}
 
 
 # login functions
