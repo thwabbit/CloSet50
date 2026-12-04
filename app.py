@@ -23,6 +23,7 @@ ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg"}
 # database helpers functions
 
 # accounts functions
+
 @app.route("/register", methods = ["GET", "POST"])
 def register():
     if request.method == "POST":
@@ -98,3 +99,5 @@ def reset():
 # closet view functions
 
 # outfit generator functions
+
+
