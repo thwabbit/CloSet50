@@ -284,8 +284,11 @@ def wear_outfit(outfit_id):
 @login_required
 def delete_outfit(outfit_id):
     if db_execute("SELECT id FROM outfits WHERE id = ? AND user_id = ?", outfit_id, session["user_id"]):
+        # remove the links between this outfit and its pieces
         db_execute("DELETE FROM outfit_items WHERE outfit_id = ?", outfit_id)
+        # remove outfit's history in the wear log
         db_execute("DELETE FROM wear_log WHERE outfit_id = ?", outfit_id)
+        # remove the outfit itself
         db_execute("DELETE FROM outfits WHERE id = ?", outfit_id)
         flash("Outfit deleted.")
     return redirect("/outfits")
