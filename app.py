@@ -21,8 +21,18 @@ DATABASE = os.path.join(app.root_path, "closet.db")
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg"}
 
 # database helpers functions
-
-
+def db_execute(query, *args):
+   """Run a SQL query. SELECTs return a list of rows (dicts); INSERTs return the new id."""
+   connection = sqlite3.connect(DATABASE)
+   connection.row_factory = sqlite3.Row
+   cursor = connection.execute(query, args)
+   if query.strip().upper().startswith("SELECT"):
+       result = [dict(row) for row in cursor.fetchall()]
+   else:
+       connection.commit()
+       result = cursor.lastrowid
+   connection.close()
+   return result
 
 # accounts functions
 
