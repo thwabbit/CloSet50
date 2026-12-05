@@ -33,7 +33,15 @@ def login_required(f):
 
 # images functions
 
-
+def remove_background(img):
+   # only works well when photographed on plain background
+   width, height = img.size
+   corners = [(0, 0), (width - 1, 0), (0, height - 1), (width - 1, height - 1)]
+   for corner in corners:
+       # Skip corners that an earlier fill already made transparent
+       if img.getpixel(corner)[3] != 0:    
+           ImageDraw.floodfill(img, corner, (0, 0, 0, 0), thresh=45)
+   return img
 
 # weather functions
 
