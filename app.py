@@ -198,8 +198,10 @@ def generate():
         jacket = "thick" if form["season"] == "winter" else None
         shorts_only = False
     
-    # 
+    # get every clothing item that belongs to the logged in user
     items = db_execute("SELECT * FROM items WHERE user_id = ?", session["user_id"])
+    # randomly builds an outfit that fits the rules
+    # outfit is the list of chosen items, and missing lists anything the closet doesn't have
     outfit, missing = generate_outfit(items, form["occasion"], seasons, jacket, shorts_only)
 
     return render_template("generate.html", form=form, outfit=outfit, missing=missing, temp=temp, seasons=seasons, jacket=jacket)
@@ -207,14 +209,20 @@ def generate():
 @app.route("/build", methods=["GET", "POST"])
 @login_required
 def build():
+    # reads id of the outfit to edit
     outfit_id = request.values.get("outfit", type=int)
     outfit = None
+    # looks up that outfit if it belongs to logged in user
     if outfit_id:
         rows = db_execute("SELECT * FROM outfits WHERE id = ? AND user_id = ?", outfit_id, session["user_id"])
         outfit = rows[0] if rows else None
     if request.method == "POST":
         name = request.form.get("name", "").strip()
+        # creates a set of the ids of every item this user owns
         my_item_ids = {i["id"] for i in db_execute("SELECT id FROM items WHERE user_id = ?", session["user_id"])}
+        # reads the ids of the checked items
+        # getlist() returns every checked box
+        # keep only the ids that are numbers and belong to this user
         item_ids = [int(i) for i in request.form.getlist("item_ids") if i.isdigit() and int(i) in my_item_ids]
         if not name or not item_ids:
             flash("Give your outfit a name and pick at least one item.")
