@@ -41,7 +41,6 @@ def save_image(file, path, remove_bg):
        # function below
        img = remove_background(img)
 
-
    img.save(path, "PNG")
 
 def remove_background(img):
@@ -91,5 +90,15 @@ def weather_rules(temp):
         return ["summer"], None, True
 
 # outfit generator functions
+def matches(item, occasion, seasons):
+   """True if an item has the chosen occasion and at least one of the chosen seasons."""
+   item_occasions = item["occasions"].split(",")
+   item_seasons = item["seasons"].split(",")
+   if occasion and occasion not in item_occasions:
+       return False
+   if seasons and not any(s in item_seasons for s in seasons):
+       return False
+   return True
+
 
 
