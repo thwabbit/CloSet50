@@ -97,16 +97,19 @@ def reset():
             flash("No account with that username.")
             return render_template("reset.html")
         user = rows[0]
-
+        # the form only had a username and no answer field yet --> show page again with this user's security question
         if "answer" not in request.form:
             return render_template("reset.html", username=username, question=user["security_question"])
-        
+        # the answer is turned to lowercase because it's case insensitive 
         answer = request.form.get("answer", "").strip().lower()
         password = request.form.get("password", "")
+        # check that the answer equals the stored hash
         if not check_password_hash(user["security_answer_hash"], answer):
             flash("That answer doesn't match.")
+        # make sure a new password was typed the same way
         elif not password or password != request.form.get("confirmation"):
             flash("New passwords must match.")
+        # saves the new password for this user
         else:
             db_execute("UPDATE users SET hash = ? WHERE id = ?", generate_password_hash(password), user["id"])
             flash("Password reset. You can log in now.")
