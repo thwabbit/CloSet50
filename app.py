@@ -158,35 +158,47 @@ def reset():
 @app.route("/generate", methods=["GET", "POST"])
 @login_required
 def generate():
+    # 
     if request.method == "GET":
         return render_template("generate.html", form={})
+    # reads the user's choices into a dictionary after they submitted the form so the page can show them again w/ the result
     form = {
         "occasion": request.form.get("occasion", ""),
         "season": request.form.get("season", ""),
         "temp": request.form.get("temp", "").strip(),
         "city": request.form.get("city", "").strip(),
     }
+    # if there's no tempearature, sets temp as None
     temp = None
+    # if the user types a temperature
     if form["temp"]:
+        # checks that the user entered a number
         try:
-            temp =. int(float(form["temp"]))
+            temp = int(float(form["temp"]))
         except ValueError:
             flash("temperature must be a number.")
             return render_template("generate.html", form=form)
+    # if the user didn't enter a temp but typed a city, looks up the weather today in that city
     elif form["city"]:
+        # get_temperature returns None if the city wasn't found or error occured
         temp = get_temperature(form["city"])
         if temp is None:
             flash(f"Couldn't get the weather for \"{form['city']}\". Try typing the temperature instead.")
             return render_template("generate.html", form=form)
+        # show the looked-up temperatuer in the form's temeprature box
         form["temp"] = str(temp)
-
+        
     if temp is not None:
+        # temperature decides which seasons to use, which jacket is needed, and whether the bottoms should be shorts
         seasons, jacket, shorts_only = weather_rules(temp)
     else:
+        # if there's no temperature, use the season the user picked 
         seasons = [form["season"]] if form["season"] else []
+        # winter requires a thick jacket
         jacket = "thick" if form["season"] == "winter" else None
         shorts_only = False
     
+    # 
     items = db_execute("SELECT * FROM items WHERE user_id = ?", session["user_id"])
     outfit, missing = generate_outfit(items, form["occasion"], seasons, jacket, shorts_only)
 
