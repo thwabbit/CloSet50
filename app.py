@@ -227,20 +227,25 @@ def build():
         if not name or not item_ids:
             flash("Give your outfit a name and pick at least one item.")
             return redirect(request.referrer or "/build")
-        
+        # editing a saved outfit by renaming it and clearing out its old items
+        # the new list of items is added below
         if outfit:
             db_execute("UPDATE outfits SET name = ? WHERE id = ?", name, outfit["id"])
             db_execute("DELETE FROM outfit_items WHERE outfit_id = ?", outfit["id"])
             new_id = outfit["id"]
+        # creates the new outfit and gets its id
         else:
             new_id = db_execute("INSERT INTO outfits (user_id, name) VALUES (?, ?)", session["user_id"], name)
+        # links each chosen item to the outfit
+        # each pairing is one row in teh outfit_items table
         for item_id in item_ids:
             db_execute("INSERT INTO outfit_items (outfit_id, item_id) VALUES (?, ?)", new_id, item_id)
         flash(f"Saved outfit \"{name}\".")
         return redirect("/outfits")
-
+    # gets all the users clothes, grouped by type and sorted by name
     items = db_execute("SELECT * FROM items WHERE user_id = ? ORDER BY category, name", session["user_id"])
     selected = []
+    # when editing an outfit, finds the items already in it so their boxes start checked
     if outfit:
         selected = [r["item_id"] for r in db_execute (
             "SELECT item_id FROM outfit_items WHERE outfit_id = ?", outfit["id"])]
@@ -249,6 +254,7 @@ def build():
 @app.route("/outfits")
 @login_required
 def outfits():
+    # get all of this user's saved outfits
     saved = db_execute("SELECT * FROM outfits WHERE user_id = ? ORDER BY created DESC", session["user_id"])
     for outfit in saved:
         outfit["items"] = db_execute(
