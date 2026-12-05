@@ -120,14 +120,28 @@ def generate_outfit(items, occasion, seasons, jacket, shorts_only):
    shoes = groups["shoes"]
    jackets = [j for j in groups["outerwear"] if j["subtype"] == jacket]
 
-    # Figure out which outfit "shapes" are possible
+   # Figure out which outfit "shapes" are possible
    options = []
    if tops and bottoms:
        options.append("separates")
    if dresses:
        options.append("dress")
 
- 
+   # Error handling: list everything that's missing
+   missing = []
+   if not options:
+       if not tops:
+           missing.append("a top")
+       if not bottoms:
+           missing.append("shorts or a skirt" if shorts_only else "a bottom")
+       missing[-1] += " (or a dress)"
+   if not shoes:
+       missing.append("shoes")
+   if jacket and not jackets:
+       missing.append(f"a {jacket} jacket")
+   if missing:
+       return [], missing
+
 
 
 
