@@ -21,8 +21,7 @@ OCCASIONS = ["casual", "date", "formal", "athletic"]
 SEASONS = ["spring", "summer", "fall", "winter"]
 
 # login functions
-# the following function was generated with the help of AI
-
+# the following function was generated with the help of AI to sends the visitor to the login page if no one is logged in, and otherwise lets the page load normally
 def login_required(f):
    """Send the user to the login page if they are not logged in."""
    @wraps(f)
@@ -38,7 +37,7 @@ def login_required(f):
 
 # weather functions
 
-# the following function was generated with the help of AI
+# the following function was generated with the help of AI to get the weather in the city the user inputs
 def get_temperature(city):
    """Return today's high temperature (°F) for a city using the free Open-Meteo API, or None."""
    try:

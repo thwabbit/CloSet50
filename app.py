@@ -129,16 +129,19 @@ def reset():
             flash("No account with that username.")
             return render_template("reset.html")
         user = rows[0]
-
+        # the form only had a username and no answer field yet --> show page again with this user's security question
         if "answer" not in request.form:
             return render_template("reset.html", username=username, question=user["security_question"])
-        
+        # the answer is turned to lowercase because it's case insensitive 
         answer = request.form.get("answer", "").strip().lower()
         password = request.form.get("password", "")
+        # check that the answer equals the stored hash
         if not check_password_hash(user["security_answer_hash"], answer):
             flash("That answer doesn't match.")
+        # make sure a new password was typed the same way
         elif not password or password != request.form.get("confirmation"):
             flash("New passwords must match.")
+        # saves the new password for this user
         else:
             db_execute("UPDATE users SET hash = ? WHERE id = ?", generate_password_hash(password), user["id"])
             flash("Password reset. You can log in now.")
@@ -202,36 +205,50 @@ def read_item_form():
 @app.route("/generate", methods=["GET", "POST"])
 @login_required
 def generate():
+    # 
     if request.method == "GET":
         return render_template("generate.html", form={})
+    # reads the user's choices into a dictionary after they submitted the form so the page can show them again w/ the result
     form = {
         "occasion": request.form.get("occasion", ""),
         "season": request.form.get("season", ""),
         "temp": request.form.get("temp", "").strip(),
         "city": request.form.get("city", "").strip(),
     }
+    # if there's no tempearature, sets temp as None
     temp = None
+    # if the user types a temperature
     if form["temp"]:
+        # checks that the user entered a number
         try:
-            temp =int(float(form["temp"]))
+            temp =. int(float(form["temp"]))
         except ValueError:
             flash("temperature must be a number.")
             return render_template("generate.html", form=form)
+    # if the user didn't enter a temp but typed a city, looks up the weather today in that city
     elif form["city"]:
+        # get_temperature returns None if the city wasn't found or error occured
         temp = get_temperature(form["city"])
         if temp is None:
             flash(f"Couldn't get the weather for \"{form['city']}\". Try typing the temperature instead.")
             return render_template("generate.html", form=form)
+        # show the looked-up temperatuer in the form's temeprature box
         form["temp"] = str(temp)
-
+        
     if temp is not None:
+        # temperature decides which seasons to use, which jacket is needed, and whether the bottoms should be shorts
         seasons, jacket, shorts_only = weather_rules(temp)
     else:
+        # if there's no temperature, use the season the user picked 
         seasons = [form["season"]] if form["season"] else []
+        # winter requires a thick jacket
         jacket = "thick" if form["season"] == "winter" else None
         shorts_only = False
     
+    # get every clothing item that belongs to the logged in user
     items = db_execute("SELECT * FROM items WHERE user_id = ?", session["user_id"])
+    # randomly builds an outfit that fits the rules
+    # outfit is the list of chosen items, and missing lists anything the closet doesn't have
     outfit, missing = generate_outfit(items, form["occasion"], seasons, jacket, shorts_only)
 
     return render_template("generate.html", form=form, outfit=outfit, missing=missing, temp=temp, seasons=seasons, jacket=jacket)
@@ -239,32 +256,43 @@ def generate():
 @app.route("/build", methods=["GET", "POST"])
 @login_required
 def build():
+    # reads id of the outfit to edit
     outfit_id = request.values.get("outfit", type=int)
     outfit = None
+    # looks up that outfit if it belongs to logged in user
     if outfit_id:
         rows = db_execute("SELECT * FROM outfits WHERE id = ? AND user_id = ?", outfit_id, session["user_id"])
         outfit = rows[0] if rows else None
     if request.method == "POST":
         name = request.form.get("name", "").strip()
+        # creates a set of the ids of every item this user owns
         my_item_ids = {i["id"] for i in db_execute("SELECT id FROM items WHERE user_id = ?", session["user_id"])}
+        # reads the ids of the checked items
+        # getlist() returns every checked box
+        # keep only the ids that are numbers and belong to this user
         item_ids = [int(i) for i in request.form.getlist("item_ids") if i.isdigit() and int(i) in my_item_ids]
         if not name or not item_ids:
             flash("Give your outfit a name and pick at least one item.")
             return redirect(request.referrer or "/build")
-        
+        # editing a saved outfit by renaming it and clearing out its old items
+        # the new list of items is added below
         if outfit:
             db_execute("UPDATE outfits SET name = ? WHERE id = ?", name, outfit["id"])
             db_execute("DELETE FROM outfit_items WHERE outfit_id = ?", outfit["id"])
             new_id = outfit["id"]
+        # creates the new outfit and gets its id
         else:
             new_id = db_execute("INSERT INTO outfits (user_id, name) VALUES (?, ?)", session["user_id"], name)
+        # links each chosen item to the outfit
+        # each pairing is one row in teh outfit_items table
         for item_id in item_ids:
             db_execute("INSERT INTO outfit_items (outfit_id, item_id) VALUES (?, ?)", new_id, item_id)
         flash(f"Saved outfit \"{name}\".")
         return redirect("/outfits")
-
+    # gets all the users clothes, grouped by type and sorted by name
     items = db_execute("SELECT * FROM items WHERE user_id = ? ORDER BY category, name", session["user_id"])
     selected = []
+    # when editing an outfit, finds the items already in it so their boxes start checked
     if outfit:
         selected = [r["item_id"] for r in db_execute (
             "SELECT item_id FROM outfit_items WHERE outfit_id = ?", outfit["id"])]
@@ -273,13 +301,19 @@ def build():
 @app.route("/outfits")
 @login_required
 def outfits():
+    # get all of this user's saved outfits, newest first
     saved = db_execute("SELECT * FROM outfits WHERE user_id = ? ORDER BY created DESC", session["user_id"])
+    # loops through each outfit
     for outfit in saved:
+        # gets the clothes in the outfit
+        # outfit_items table only stores pairs of ids (outfit id, item id), so connects it to the items table to get each item's full details
         outfit["items"] = db_execute(
             "SELECT items.* FROM items JOIN outfit_items ON items.id = outfit_items.item_id "
             "WHERE outfit_items.outfit_id = ?", outfit["id"]
         )
+        # looks up this outfit in the wear log, counts how many times it was worn, and finds the most recent date it was worn
         worn = db_execute("SELECT COUNT(*) AS n, MAX(worn_on) AS last FROM wear_log WHERE outfit_id = ?", outfit["id"])[0]
+        # save both numbers on teh outfit; if never worn, n is 0 and last is None
         outfit["times_worn"], outfit["last_worn"] = worn["n"], worn["last"]
     return render_template("outfits.html", outfits=saved)
 
@@ -287,6 +321,8 @@ def outfits():
 @login_required
 def wear_outfit(outfit_id):
     if db_execute("SELECT id FROM outfits WHERE id = ? AND user_id = ?", outfit_id, session["user_id"]):
+        # adds one row to the wear log
+        # database fills in today's date 
         db_execute("INSERT INTO wear_log (user_id, outfit_id) VALUES (?, ?)", session["user_id"], outfit_id)
         flash("Logged as worn today.")
     return redirect("/outfits")
@@ -295,8 +331,11 @@ def wear_outfit(outfit_id):
 @login_required
 def delete_outfit(outfit_id):
     if db_execute("SELECT id FROM outfits WHERE id = ? AND user_id = ?", outfit_id, session["user_id"]):
+        # remove the links between this outfit and its pieces
         db_execute("DELETE FROM outfit_items WHERE outfit_id = ?", outfit_id)
+        # remove outfit's history in the wear log
         db_execute("DELETE FROM wear_log WHERE outfit_id = ?", outfit_id)
+        # remove the outfit itself
         db_execute("DELETE FROM outfits WHERE id = ?", outfit_id)
         flash("Outfit deleted.")
     return redirect("/outfits")
