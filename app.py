@@ -199,6 +199,41 @@ def read_item_form():
        return data, "Choose at least one season."
    return data, None
 
+@app.route("/upload", methods=["GET", "POST"])
+@login_required
+def upload():
+   # Read the form fields, validate them, save the image, and add the item to the database.
+   if request.method == "POST":
+       data, error = read_item_form()
+       photo = request.files.get("photo")
+       if not photo or photo.filename == "":
+           error = "Choose a photo to upload."
+       elif photo.filename.rsplit(".", 1)[-1].lower() not in ALLOWED_EXTENSIONS:
+           error = "Photos must be .png or .jpg files."
+       if error:
+           flash(error)
+           return render_template("item_form.html", item=data, editing=False)
+
+       # Give the file a random unique name so two uploads never collide
+       # consulted https://stackoverflow.com/questions/22892120/how-to-generate-unique-file-name-in-python
+       filename = uuid.uuid4().hex + ".png"
+       try:
+           save_image(photo, os.path.join(UPLOAD_FOLDER, filename), request.form.get("remove_bg") == "on")
+       except Exception:
+           flash("Sorry, that image couldn't be opened.")
+           return render_template("item_form.html", item=data, editing=False)
+
+
+       # Add the item to the database and redirect to the closet (or back to the upload form if they want to add another)
+       db_execute(
+           "INSERT INTO items (user_id, name, category, subtype, color, occasions, seasons, image) "
+           "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+           session["user_id"], data["name"], data["category"], data["subtype"], data["color"],
+           data["occasions"], data["seasons"], filename)
+       flash(f"Added {data['name']} to your closet!")
+       return redirect("/upload" if request.form.get("another") else "/")
+   # If GET, just show the empty form.
+   return render_template("item_form.html", item={}, editing=False)
 
 # outfit generator functions
 
