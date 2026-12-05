@@ -274,6 +274,8 @@ def outfits():
 @login_required
 def wear_outfit(outfit_id):
     if db_execute("SELECT id FROM outfits WHERE id = ? AND user_id = ?", outfit_id, session["user_id"]):
+        # adds one row to the wear log
+        # database fills in today's date 
         db_execute("INSERT INTO wear_log (user_id, outfit_id) VALUES (?, ?)", session["user_id"], outfit_id)
         flash("Logged as worn today.")
     return redirect("/outfits")
