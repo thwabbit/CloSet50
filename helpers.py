@@ -40,6 +40,7 @@ def remove_background(img):
    for corner in corners:
        # Skip corners that an earlier fill already made transparent
        if img.getpixel(corner)[3] != 0:    
+           # consulted AI on how to execute a simple paint-bucket type fill, and it suggested using ImageDraw.floodfill
            ImageDraw.floodfill(img, corner, (0, 0, 0, 0), thresh=45)
    return img
 
