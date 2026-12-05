@@ -101,5 +101,11 @@ def matches(item, occasion, seasons):
        return False
    return True
 
+def generate_outfit(items, occasion, seasons, jacket, shorts_only):
+   """Randomly build an outfit from a list of items."""
+   # Rules: top + bottom + shoes, OR dress + shoes, plus jacket when it's cold. Returns (list of chosen items, list of missing things).
+   
+
+
 
 
