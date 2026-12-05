@@ -168,6 +168,33 @@ def closet():
    # Render the closet.html template with the filtered items and the current filter values
    return render_template("closet.html", items=items, category=category, occasion=occasion, season=season)
 
+def read_item_form():
+   """Read the tag fields shared by the upload and edit forms. Returns (data, error)."""
+   # Read the form fields and validate them. Return a dict of the values, and an error message (or None).
+   data = {
+       "name": request.form.get("name", "").strip(),
+       "category": request.form.get("category", ""),
+       "subtype": request.form.get("subtype", ""),
+       # Colors are lowercased so "Navy" and "navy" are treated the same.
+       "color": request.form.get("color", "").strip().lower(),
+       # Occasions and Seasons are stored as comma-separated strings in the database, so we join the list of selected values into a string.
+       "occasions": ",".join(o for o in request.form.getlist("occasions") if o in OCCASIONS),
+       "seasons": ",".join(s for s in request.form.getlist("seasons") if s in SEASONS),
+   }
+   # Validate the fields and return an error message if something is missing or invalid.
+   if not data["name"]:
+       return data, "Give the item a name."
+   if data["category"] not in CATEGORIES:
+       return data, "Choose a clothing type."
+   if CATEGORIES[data["category"]] and data["subtype"] not in CATEGORIES[data["category"]]:
+       return data, "Choose a style for this clothing type."
+   if not CATEGORIES[data["category"]]:
+       data["subtype"] = ""
+   if not data["occasions"]:
+       return data, "Choose at least one occasion."
+   if not data["seasons"]:
+       return data, "Choose at least one season."
+   return data, None
 
 
 # outfit generator functions
@@ -186,7 +213,7 @@ def generate():
     temp = None
     if form["temp"]:
         try:
-            temp =. int(float(form["temp"]))
+            temp =int(float(form["temp"]))
         except ValueError:
             flash("temperature must be a number.")
             return render_template("generate.html", form=form)
