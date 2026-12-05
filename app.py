@@ -308,7 +308,7 @@ def generate():
     if form["temp"]:
         # checks that the user entered a number
         try:
-            temp =. int(float(form["temp"]))
+            temp = int(float(form["temp"]))
         except ValueError:
             flash("temperature must be a number.")
             return render_template("generate.html", form=form)
