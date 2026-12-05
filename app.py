@@ -241,6 +241,32 @@ def get_item(item_id):
    rows = db_execute("SELECT * FROM items WHERE id = ? AND user_id = ?", item_id, session["user_id"])
    return rows[0] if rows else None
 
+@app.route("/edit/<int:item_id>", methods=["GET", "POST"])
+@login_required
+def edit(item_id):
+   # Show the edit form for an item, or process the submitted form to update it in the database.
+   item = get_item(item_id)
+   # If the item doesn't exist (or doesn't belong to this user), redirect to the closet.
+   if not item:
+       return redirect("/")
+   # If POST, read the form fields, validate them, and update the item in the database.
+   if request.method == "POST":
+       data, error = read_item_form()
+       if error:
+           # If there's an error, show the form again with the submitted values and the error message.
+           flash(error)
+           data["id"], data["image"] = item["id"], item["image"]
+           return render_template("item_form.html", item=data, editing=True)
+       # Update the item in the database and redirect to the closet.
+       db_execute(
+           "UPDATE items SET name = ?, category = ?, subtype = ?, color = ?, occasions = ?, seasons = ? "
+           "WHERE id = ?",
+           data["name"], data["category"], data["subtype"], data["color"],
+           data["occasions"], data["seasons"], item_id)
+       flash("Item updated.")
+       return redirect("/")
+   # If GET, show the form with the item's current values filled in.
+   return render_template("item_form.html", item=item, editing=True)
 
 # outfit generator functions
 
