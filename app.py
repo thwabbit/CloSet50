@@ -147,6 +147,26 @@ def reset():
     return render_template("reset.html")
 
 # closet view functions
+@app.route("/")
+@login_required
+def closet():
+   """Show every item in a grid, with optional filters from the URL (?category=top&season=summer)."""
+   # Read the filters from the URL query string, then filter the items accordingly
+   # The filter dropdowns in closet.html are a GET form, so the choices appear in the URL
+   category = request.args.get("category", "")
+   occasion = request.args.get("occasion", "")
+   season = request.args.get("season", "")
+   # Get all of this user's items, sorted so tops are together, bottoms are together
+   items = db_execute("SELECT * FROM items WHERE user_id = ? ORDER BY category, name", session["user_id"])
+   if category:
+       items = [i for i in items if i["category"] == category]
+   if occasion:
+       items = [i for i in items if occasion in i["occasions"].split(",")]
+   if season:
+       items = [i for i in items if season in i["seasons"].split(",")]
+
+   # Render the closet.html template with the filtered items and the current filter values
+   return render_template("closet.html", items=items, category=category, occasion=occasion, season=season)
 
 
 
