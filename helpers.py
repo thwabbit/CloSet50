@@ -32,6 +32,17 @@ def login_required(f):
    return decorated_function
 
 # images functions
+def save_image(file, path, remove_bg):
+   """Shrink the uploaded photo, optionally remove its background, and save it as a PNG."""
+   img = Image.open(file).convert("RGBA")
+   img.thumbnail((800, 800))  # keep files small
+  
+   if remove_bg:
+       # function below
+       img = remove_background(img)
+
+
+   img.save(path, "PNG")
 
 def remove_background(img):
    # only works well when photographed on plain background
