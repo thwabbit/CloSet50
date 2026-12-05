@@ -268,6 +268,25 @@ def edit(item_id):
    # If GET, show the form with the item's current values filled in.
    return render_template("item_form.html", item=item, editing=True)
 
+@app.route("/delete/<int:item_id>", methods=["POST"])
+@login_required
+def delete(item_id):
+   # Delete an item from the database and remove its image file. Only the logged-in user can delete their own items.
+   item = get_item(item_id)
+   if item:
+       # Delete the item from the database and remove its image file. Also delete any outfit_items that reference it.
+       db_execute("DELETE FROM outfit_items WHERE item_id = ?", item_id)
+       db_execute("DELETE FROM items WHERE id = ?", item_id)
+       # Remove the image file, but ignore errors if it doesn't exist (maybe they deleted it manually).
+       try:
+           os.remove(os.path.join(UPLOAD_FOLDER, item["image"]))
+       except OSError:
+           pass
+       flash(f"Removed {item['name']}.")
+   # return to closet view
+   return redirect("/")
+
+
 # outfit generator functions
 
 @app.route("/generate", methods=["GET", "POST"])
@@ -407,6 +426,15 @@ def delete_outfit(outfit_id):
         db_execute("DELETE FROM outfits WHERE id = ?", outfit_id)
         flash("Outfit deleted.")
     return redirect("/outfits")
+
+@app.route("/outfits/<int:outfit_id>/wear", methods=["POST"])
+@login_required
+def wear_outfit(outfit_id):
+   """Add today to the wear log for this outfit."""
+   if db_execute("SELECT id FROM outfits WHERE id = ? AND user_id = ?", outfit_id, session["user_id"]):
+       db_execute("INSERT INTO wear_log (user_id, outfit_id) VALUES (?, ?)", session["user_id"], outfit_id)
+       flash("Logged as worn today.")
+   return redirect("/outfits")
 
 if __name__ == "__main__":
     app.run(debug=True)
