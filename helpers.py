@@ -134,6 +134,7 @@ def generate_outfit(items, occasion, seasons, jacket, shorts_only):
            missing.append("a top")
        if not bottoms:
            missing.append("shorts or a skirt" if shorts_only else "a bottom")
+       # suggest a dress as an alternative
        missing[-1] += " (or a dress)"
    if not shoes:
        missing.append("shoes")
@@ -141,6 +142,19 @@ def generate_outfit(items, occasion, seasons, jacket, shorts_only):
        missing.append(f"a {jacket} jacket")
    if missing:
        return [], missing
+
+   # Randomly choose the outfit
+   outfit = []
+   if random.choice(options) == "separates":
+       outfit.append(random.choice(tops))
+       outfit.append(random.choice(bottoms))
+   else:
+       outfit.append(random.choice(dresses))
+   outfit.append(random.choice(shoes))
+   if jacket:
+       outfit.append(random.choice(jackets))
+   return outfit, []
+
 
 
 
