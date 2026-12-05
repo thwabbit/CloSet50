@@ -104,7 +104,21 @@ def matches(item, occasion, seasons):
 def generate_outfit(items, occasion, seasons, jacket, shorts_only):
    """Randomly build an outfit from a list of items."""
    # Rules: top + bottom + shoes, OR dress + shoes, plus jacket when it's cold. Returns (list of chosen items, list of missing things).
-   
+   # Group the matching items by category
+   groups = {category: [] for category in CATEGORIES}
+   for item in items:
+       if matches(item, occasion, seasons):
+           groups[item["category"]].append(item)
+   # select items from each category 
+   tops = groups["top"]
+   bottoms = groups["bottom"]
+   # jacket is optional, but if the user selected a jacket type, only include jackets of that type
+   if shorts_only:
+       bottoms = [b for b in bottoms if b["subtype"] == "shorts"]
+   dresses = groups["dress"]
+   shoes = groups["shoes"]
+   jackets = [j for j in groups["outerwear"] if j["subtype"] == jacket]
+
 
 
 
