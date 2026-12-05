@@ -34,6 +34,18 @@ def db_execute(query, *args):
    connection.close()
    return result
 
+def setup():
+   """Create the uploads folder and the database tables if they don't exist yet."""
+   # Make static/uploads/. exist_ok=True means "no error if it already exists"
+   # Read schema.sql and run it to create the tables (users, items, outfits, outfit_items, wear_log)
+   os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+   with open(os.path.join(app.root_path, "schema.sql")) as f:
+       connection = sqlite3.connect(DATABASE)
+       connection.executescript(f.read())
+       connection.close()
+
+setup()
+
 # accounts functions
 
 @app.route("/register", methods=["GET", "POST"])
