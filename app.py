@@ -254,14 +254,19 @@ def build():
 @app.route("/outfits")
 @login_required
 def outfits():
-    # get all of this user's saved outfits
+    # get all of this user's saved outfits, newest first
     saved = db_execute("SELECT * FROM outfits WHERE user_id = ? ORDER BY created DESC", session["user_id"])
+    # loops through each outfit
     for outfit in saved:
+        # gets the clothes in the outfit
+        # outfit_items table only stores pairs of ids (outfit id, item id), so connects it to the items table to get each item's full details
         outfit["items"] = db_execute(
             "SELECT items.* FROM items JOIN outfit_items ON items.id = outfit_items.item_id "
             "WHERE outfit_items.outfit_id = ?", outfit["id"]
         )
+        # looks up this outfit in the wear log, counts how many times it was worn, and finds the most recent date it was worn
         worn = db_execute("SELECT COUNT(*) AS n, MAX(worn_on) AS last FROM wear_log WHERE outfit_id = ?", outfit["id"])[0]
+        # save both numbers on teh outfit; if never worn, n is 0 and last is None
         outfit["times_worn"], outfit["last_worn"] = worn["n"], worn["last"]
     return render_template("outfits.html", outfits=saved)
 
