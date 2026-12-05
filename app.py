@@ -235,6 +235,13 @@ def upload():
    # If GET, just show the empty form.
    return render_template("item_form.html", item={}, editing=False)
 
+def get_item(item_id):
+   """Return one of the logged-in user's items, or None."""
+   # Return the item with the given id, but only if it belongs to the logged-in user. Otherwise return None.
+   rows = db_execute("SELECT * FROM items WHERE id = ? AND user_id = ?", item_id, session["user_id"])
+   return rows[0] if rows else None
+
+
 # outfit generator functions
 
 @app.route("/generate", methods=["GET", "POST"])
