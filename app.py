@@ -21,8 +21,40 @@ DATABASE = os.path.join(app.root_path, "closet.db")
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg"}
 
 # database helpers functions
+def db_execute(query, *args):
+   """Run a SQL query. SELECTs return a list of rows (dicts); INSERTs return the new id."""
+   # This is basically our version of db.execute from CS50's library, but with a few tweaks
+   # Query is the SQL text,
+   # Open closet.db, run the query, and return the results (or new id for INSERTs)
+   connection = sqlite3.connect(DATABASE)
+   # consulted https://stackoverflow.com/questions/3300464/how-can-i-get-dictionaries-instead-of-tuples-from-sqlite3-in-python
+   connection.row_factory = sqlite3.Row
+   cursor = connection.execute(query, args)
+   if query.strip().upper().startswith("SELECT"):
+       result = [dict(row) for row in cursor.fetchall()]
+   else:
+       connection.commit()
+       result = cursor.lastrowid
+   connection.close()
+   return result
 
+def setup():
+   """Create the uploads folder and the database tables if they don't exist yet."""
+   # Make static/uploads/. exist_ok=True means "no error if it already exists"
+   # Read schema.sql and run it to create the tables (users, items, outfits, outfit_items, wear_log)
+   os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+   with open(os.path.join(app.root_path, "schema.sql")) as f:
+       connection = sqlite3.connect(DATABASE)
+       connection.executescript(f.read())
+       connection.close()
 
+setup()
+
+@app.context_processor
+def tag_lists():
+   """Make the tag lists available in every template."""
+   # every template can loop over CATEGORIES, OCCASIONS and SEASONS (for dropdowns and checkboxes)
+   return {"CATEGORIES": CATEGORIES, "OCCASIONS": OCCASIONS, "SEASONS": SEASONS}
 
 # accounts functions
 

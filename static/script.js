@@ -1,4 +1,4 @@
-// Small bits of JavaScript for CloSet50
+// JavaScript for CloSet50
 
 // 1. Upload form: only show the "Style" choices that match the chosen clothing type
 const category = document.querySelector("#category");
