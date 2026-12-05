@@ -94,6 +94,7 @@ def matches(item, occasion, seasons):
    """True if an item has the chosen occasion and at least one of the chosen seasons."""
    item_occasions = item["occasions"].split(",")
    item_seasons = item["seasons"].split(",")
+   # if the user selected an occasion, the item must have that occasion; if the user selected seasons, the item must have at least one of those seasons
    if occasion and occasion not in item_occasions:
        return False
    if seasons and not any(s in item_seasons for s in seasons):
