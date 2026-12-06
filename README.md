@@ -13,17 +13,28 @@ Video: https://www.youtube.com/watch?v=sNctVH1yTmE
 
 ## How to Run
 
-1. Open your codespace (ex. cs50.dev)
-2. Drag `CloSet50-main.zip` from your computer into the file list on the left side.
-3. Execute the following code.
-```
-unzip CloSet50-main.zip
-cd CloSet50-main
-pip install -r requirements.txt
-flask run
-```
-4. Open the URL that appears, and you should see a login page!
+1. **Unzip** the project folder.
 
+2. **Open a terminal in that folder:**
+
+4. **Install the libraries:**
+   ```
+   pip install -r requirements.txt
+   ```
+   On a Mac, if `pip` isn't found, use `pip3` instead.
+
+5. **Start the app:**
+   ```
+   flask run
+   ```
+
+6. **Open the link it prints** (usually http://127.0.0.1:5000) and click **Sign up**.
+
+**Optional: use a virtual environment.** Before step 3, run the commands below. 
+```
+python3 -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
+```
 ## Configuration
 
 - **Weather:** The outfit generator looks up the weather with the free Open-Meteo API (https://open-meteo.com). It doesn't need an API key or sign-up, but it does need an internet connection. If the lookup fails, you can type the temperature in yourself.
