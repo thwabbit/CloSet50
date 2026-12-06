@@ -20,6 +20,10 @@ UPLOAD_FOLDER = os.path.join(app.root_path, "static", "uploads")
 DATABASE = os.path.join(app.root_path, "closet.db")
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg"}
 
+# Consulted AI about hashing method 
+# "pbkdf2:sha256" works on every Python. Werkzeug's default (scrypt) is missing from some Python builds, such as the one that comes with macOS, and sign up would crash.
+HASH_METHOD = "pbkdf2:sha256"
+
 # database helpers functions
 def db_execute(query, *args):
    """Run a SQL query. SELECTs return a list of rows (dicts); INSERTs return the new id."""
@@ -84,7 +88,7 @@ def register():
             user_id = db_execute(
                 "INSERT INTO users (username, hash, security_question, security_answer_hash) "
                 "VALUES (?, ?, ?, ?)",
-                username, generate_password_hash(password), question, generate_password_hash(answer)
+                username, generate_password_hash(password, method=HASH_METHOD), question, generate_password_hash(answer, method=HASH_METHOD)
             )
             # logs teh user in by remembering who they are in teh session
             session["user_id"] = user_id
@@ -143,7 +147,7 @@ def reset():
             flash("New passwords must match.")
         # saves the new password for this user
         else:
-            db_execute("UPDATE users SET hash = ? WHERE id = ?", generate_password_hash(password), user["id"])
+            db_execute("UPDATE users SET hash = ? WHERE id = ?", generate_password_hash(password, method=HASH_METHOD), user["id"])
             flash("Password reset. You can log in now.")
             return redirect("/login")
         return render_template("reset.html", username=username, question=user["security_question"])
@@ -426,15 +430,6 @@ def delete_outfit(outfit_id):
         db_execute("DELETE FROM outfits WHERE id = ?", outfit_id)
         flash("Outfit deleted.")
     return redirect("/outfits")
-
-@app.route("/outfits/<int:outfit_id>/wear", methods=["POST"])
-@login_required
-def wear_outfit(outfit_id):
-   """Add today to the wear log for this outfit."""
-   if db_execute("SELECT id FROM outfits WHERE id = ? AND user_id = ?", outfit_id, session["user_id"]):
-       db_execute("INSERT INTO wear_log (user_id, outfit_id) VALUES (?, ?)", session["user_id"], outfit_id)
-       flash("Logged as worn today.")
-   return redirect("/outfits")
 
 if __name__ == "__main__":
     app.run(debug=True)
