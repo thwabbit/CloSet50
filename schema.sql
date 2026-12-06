@@ -1,4 +1,4 @@
-<!-- Consulted AI for help creating sql code --!>
+-- Consulted AI for help creating sql code --
 -- CloSet50 database schema
 -- Create the database with:  sqlite3 closet.db < schema.sql
 -- app.py runs this automatically the first time it starts
