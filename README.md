@@ -16,12 +16,12 @@ Video: https://www.youtube.com/watch?v=sNctVH1yTmE
 1. Open your codespace (ex. cs50.dev)
 2. Drag `CloSet50-main.zip` from your computer into the file list on the left side.
 3. Execute the following code.
-'''
+```
 unzip CloSet50-main.zip
 cd CloSet50-main
 pip install -r requirements.txt
 flask run
-'''
+```
 4. Open the URL that appears, and you should see a login page!
 
 ## Configuration
