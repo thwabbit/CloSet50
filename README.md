@@ -21,7 +21,7 @@ unzip CloSet50-main.zip
 cd CloSet50-main
 pip install -r requirements.txt
 flask run
-```
+'''
 4. Open the URL that appears, and you should see a login page!
 
 ## Configuration
