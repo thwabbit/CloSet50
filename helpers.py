@@ -38,7 +38,7 @@ def save_image(file, path, remove_bg):
    img.thumbnail((800, 800))  # keep files small
   
    if remove_bg:
-       # function below
+       # calls remove_backgroundfunction below
        img = remove_background(img)
 
    img.save(path, "PNG")

@@ -34,6 +34,7 @@ def db_execute(query, *args):
    # consulted https://stackoverflow.com/questions/3300464/how-can-i-get-dictionaries-instead-of-tuples-from-sqlite3-in-python
    connection.row_factory = sqlite3.Row
    cursor = connection.execute(query, args)
+   # If the query is a SELECT, return a list of dicts (one per row). If it's an INSERT, return the new id. Otherwise commit and return nothing.
    if query.strip().upper().startswith("SELECT"):
        result = [dict(row) for row in cursor.fetchall()]
    else:
@@ -48,6 +49,7 @@ def setup():
    # Read schema.sql and run it to create the tables (users, items, outfits, outfit_items, wear_log)
    os.makedirs(UPLOAD_FOLDER, exist_ok=True)
    with open(os.path.join(app.root_path, "schema.sql")) as f:
+       # Connect to the database, run the schema, and close the connection
        connection = sqlite3.connect(DATABASE)
        connection.executescript(f.read())
        connection.close()
@@ -167,6 +169,7 @@ def closet():
    items = db_execute("SELECT * FROM items WHERE user_id = ? ORDER BY category, name", session["user_id"])
    if category:
        items = [i for i in items if i["category"] == category]
+   # occasion and season are stored as comma-separated strings in the database, so split them into lists to check for matches
    if occasion:
        items = [i for i in items if occasion in i["occasions"].split(",")]
    if season:
@@ -193,6 +196,7 @@ def read_item_form():
        return data, "Give the item a name."
    if data["category"] not in CATEGORIES:
        return data, "Choose a clothing type."
+   # If the category has subtypes, make sure the user picked one of them. If it doesn't have subtypes, clear the subtype field.
    if CATEGORIES[data["category"]] and data["subtype"] not in CATEGORIES[data["category"]]:
        return data, "Choose a style for this clothing type."
    if not CATEGORIES[data["category"]]:
@@ -210,16 +214,19 @@ def upload():
    if request.method == "POST":
        data, error = read_item_form()
        photo = request.files.get("photo")
+       # Validate the photo: make sure a file was uploaded and that it has an allowed extension (jpg or png). If not, show an error message.
        if not photo or photo.filename == "":
            error = "Choose a photo to upload."
        elif photo.filename.rsplit(".", 1)[-1].lower() not in ALLOWED_EXTENSIONS:
            error = "Photos must be .png or .jpg files."
+       # If there's an error, show the form again with the submitted values and the error message.
        if error:
            flash(error)
            return render_template("item_form.html", item=data, editing=False)
 
        # Give the file a random unique name so two uploads never collide
        # consulted https://stackoverflow.com/questions/22892120/how-to-generate-unique-file-name-in-python
+       # uuid.uuid4() generates a random UUID, and .hex turns it into a string of hex digits. We add ".png" so the file is always saved as a PNG.
        filename = uuid.uuid4().hex + ".png"
        try:
            save_image(photo, os.path.join(UPLOAD_FOLDER, filename), request.form.get("remove_bg") == "on")
@@ -234,6 +241,7 @@ def upload():
            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
            session["user_id"], data["name"], data["category"], data["subtype"], data["color"],
            data["occasions"], data["seasons"], filename)
+       # Show a message confirming the item was added, then redirect to the closet or back to the upload form if they want to add another.
        flash(f"Added {data['name']} to your closet!")
        return redirect("/upload" if request.form.get("another") else "/")
    # If GET, just show the empty form.
